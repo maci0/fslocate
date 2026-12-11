@@ -1,4 +1,9 @@
-# fslocate
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="fslocate" width="350">
+  </picture>
+</h1>
 
 Find paths using live filesystem metadata. No database, indexing daemon,
 scheduled update, or file-content scanning. No runtime dependencies.
