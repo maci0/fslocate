@@ -97,7 +97,7 @@ fn parseParent(data: []const u8) !struct { parent: ?Parent, size: usize } {
     if (header.length <= @sizeOf(ParentHeader) or header.length > data.len or
         header.length % 8 != 0 or header.handle.length != 14) return error.CorruptMetadata;
     const names = data[@sizeOf(ParentHeader)..header.length];
-    const end = std.mem.indexOfScalar(u8, names, 0) orelse return error.CorruptMetadata;
+    const end = std.mem.findScalar(u8, names, 0) orelse return error.CorruptMetadata;
     if (!linux.validName(names[0..end])) return error.CorruptMetadata;
     return .{ .parent = .{ .handle = header.handle, .name = names[0..end] }, .size = header.length };
 }
@@ -274,7 +274,7 @@ test "XFS ioctl ABI" {
     try std.testing.expectEqual(@as(usize, 64), @sizeOf(ParentsByHandle));
     try std.testing.expectEqual(@as(usize, 132), @offsetOf(BulkStat, "mode"));
     try std.testing.expectEqual(@as(u32, 4), (BulkHeader{}).flags);
-    if (@import("builtin").cpu.arch == .x86_64) {
+    if (@import("builtin").target.cpu.arch == .x86_64) {
         try std.testing.expectEqual(@as(u32, 0x8040587f), bulkstat);
         try std.testing.expectEqual(@as(u32, 0xc040583f), getparents);
     }
@@ -282,8 +282,8 @@ test "XFS ioctl ABI" {
 
 test "XFS stale handles are skipped" {
     const builtin = @import("builtin");
-    if (comptime builtin.os.tag != .linux or
-        (builtin.cpu.arch != .x86_64 and builtin.cpu.arch != .aarch64)) return error.SkipZigTest;
+    if (comptime builtin.target.os.tag != .linux or
+        (builtin.target.cpu.arch != .x86_64 and builtin.target.cpu.arch != .aarch64)) return error.SkipZigTest;
     const io = std.testing.io;
     var cwd = try std.Io.Dir.cwd().openDir(io, ".", .{ .iterate = true });
     defer cwd.close(io);

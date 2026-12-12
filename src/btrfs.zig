@@ -181,7 +181,7 @@ test "Btrfs ioctl ABI" {
     if (@sizeOf(usize) != 8) return error.SkipZigTest;
     try std.testing.expectEqual(@as(usize, 104), @sizeOf(Key));
     try std.testing.expectEqual(@as(usize, 112), @offsetOf(SearchArgs, "buffer"));
-    if (@import("builtin").cpu.arch == .x86_64)
+    if (@import("builtin").target.cpu.arch == .x86_64)
         try std.testing.expectEqual(@as(u32, 0xc0709411), tree_search);
 }
 

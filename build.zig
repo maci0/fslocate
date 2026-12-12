@@ -2,8 +2,10 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 comptime {
-    if (builtin.zig_version.major != 0 or builtin.zig_version.minor != 17)
-        @compileError("fslocate requires Zig 0.17.x");
+    const minimum: std.SemanticVersion = .{ .major = 0, .minor = 17, .patch = 1 };
+    const version = builtin.zig_version;
+    if (version.major != minimum.major or version.minor != minimum.minor or version.order(minimum) == .lt)
+        @compileError("fslocate requires Zig 0.17.1 or a later 0.17.x patch release");
 }
 
 pub fn build(b: *std.Build) void {
@@ -25,17 +27,12 @@ pub fn build(b: *std.Build) void {
         .link_libc = want_libc,
     });
     const exe = b.addExecutable(.{ .name = "fslocate", .root_module = module });
-    // Zig 0.17's ExecutableOptions has no pie field; pie lives on the Compile
-    // step itself. Set it directly for hardened (non-debug) builds.
     exe.pie = hardened;
     b.installArtifact(exe);
 
     const check = b.step("check", "Run static analysis (blocking)");
     check.dependOn(&exe.step);
-    const fmt_check = b.addRunFile(std.Build.LazyPath.zig_exe);
-    fmt_check.addArgs(&.{ "fmt", "--check", "build.zig", "src" });
-    fmt_check.setCwd(b.path("."));
-    fmt_check.has_side_effects = true;
+    const fmt_check = b.addFmt(.{ .paths = b.pathList(&.{ "build.zig", "src" }), .check = true });
     check.dependOn(&fmt_check.step);
     const ruff_check = b.addSystemCommand(&.{ "ruff", "check", "tests/" });
     ruff_check.setCwd(b.path("."));

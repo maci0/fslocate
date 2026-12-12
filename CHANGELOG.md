@@ -18,6 +18,16 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+### Changed
+
+- Require Zig 0.17.1 or a later patch release in the 0.17 series.
+
+### Documentation
+
+- Added project logos and application icons.
+
 ## [0.4.0] - 2026-11-05
 
 ### Fixed
@@ -80,7 +90,8 @@ index, or daemon (`-i`, `-0`, `-r`, `-b auto|native|walk`, `-j`, `-o
 auto|text|json`, `--limit`, `--offset`, `--fields path`, `schema`, exit
 codes 0/1/2).
 
-[Unreleased]: https://github.com/maci0/fslocate/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/maci0/fslocate/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/maci0/fslocate/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/maci0/fslocate/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/maci0/fslocate/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/maci0/fslocate/releases/tag/v0.2.0

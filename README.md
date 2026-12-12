@@ -7,7 +7,7 @@
 
 Find paths using live filesystem metadata. No database, indexing daemon,
 scheduled update, or file-content scanning. No runtime dependencies.
-Written in Zig 0.17, using only the standard library.
+Written in Zig, using only the standard library.
 
 ```sh
 zig build -Doptimize=ReleaseSafe
@@ -18,7 +18,7 @@ sudo ./zig-out/bin/fslocate --backend native --root /home invoice
 ```
 
 Install with `zig build -Doptimize=ReleaseSafe --prefix ~/.local`.
-The build requires Zig 0.17.x. No packages need to be downloaded.
+The build requires Zig 0.17.1 or a later 0.17.x patch release. No packages need to be downloaded.
 
 ## Search behavior
 
@@ -189,7 +189,7 @@ to be faster than cached directory scans. Btrfs flush latency and XFS's per-inod
 parent queries can dominate a search. All backends query filesystem metadata;
 none maintain a persistent index.
 
-References: [Zig 0.17](https://ziglang.org/documentation/0.17.0/),
+References: [Zig 0.17.1](https://ziglang.org/documentation/0.17.1/),
 [Linux directory enumeration](https://man7.org/linux/man-pages/man3/readdir.3.html),
 [ext4 directory indexes](https://kernel.org/doc/html/latest/filesystems/ext4/directory.html),
 [Btrfs custom ioctls](https://btrfs.readthedocs.io/en/latest/Custom-ioctls.html),
@@ -198,7 +198,7 @@ References: [Zig 0.17](https://ziglang.org/documentation/0.17.0/),
 
 ## Verify
 
-Requires Zig 0.17.x; CLI tests also use Python 3's standard library.
+CLI tests also use Python 3's standard library.
 
 ```sh
 zig build check
@@ -226,7 +226,7 @@ Btrfs filesystems, and mixed Btrfs/ext4 mounts:
 python3 tests/filesystems.py
 ```
 
-This requires Zig 0.17.x, passwordless sudo, loop-mount support, `mkfs.btrfs`, `mkfs.ext2`,
+This also requires passwordless sudo, loop-mount support, `mkfs.btrfs`, `mkfs.ext2`,
 `mkfs.ext3`, `mkfs.ext4`, and `mkfs.xfs`. Only newly created image files are
 formatted. Temporary mounts
 and images are removed afterward. The XFS parent-pointer fixture also compiles

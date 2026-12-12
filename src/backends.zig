@@ -27,8 +27,8 @@ const registry = .{
 
 pub fn search(io: std.Io, gpa: std.mem.Allocator, opts: common.Options, root: []const u8, dir: std.Io.Dir, collector: *common.Collector) !u8 {
     if (opts.backend == .walk) return directory.search(io, gpa, opts, root, dir, collector);
-    if (comptime builtin.os.tag != .linux or
-        (builtin.cpu.arch != .x86_64 and builtin.cpu.arch != .aarch64))
+    if (comptime builtin.target.os.tag != .linux or
+        (builtin.target.cpu.arch != .x86_64 and builtin.target.cpu.arch != .aarch64))
     {
         if (opts.backend == .native) return error.NativeUnsupported;
         return directory.search(io, gpa, opts, root, dir, collector);

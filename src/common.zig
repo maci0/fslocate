@@ -260,7 +260,7 @@ fn appendJsonString(out: *std.ArrayList(u8), gpa: std.mem.Allocator, bytes: []co
 pub const Backend = enum { auto, native, walk };
 
 pub fn matchesFree(path: []const u8, pattern: []const u8, ignore_case: bool) bool {
-    if (!ignore_case) return std.mem.indexOf(u8, path, pattern) != null;
+    if (!ignore_case) return std.mem.find(u8, path, pattern) != null;
     return std.ascii.findIgnoreCase(path, pattern) != null;
 }
 
@@ -282,11 +282,11 @@ test "JSON collector paging and truncation" {
     try std.testing.expectEqual(@as(usize, 5), collector.seen);
     try std.testing.expectEqual(@as(usize, 2), collector.kept);
     const out = collector.output.items;
-    try std.testing.expect(std.mem.indexOf(u8, out, "\"items\":[") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "/c") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "/d") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "/e") == null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "/a") == null);
+    try std.testing.expect(std.mem.find(u8, out, "\"items\":[") != null);
+    try std.testing.expect(std.mem.find(u8, out, "/c") != null);
+    try std.testing.expect(std.mem.find(u8, out, "/d") != null);
+    try std.testing.expect(std.mem.find(u8, out, "/e") == null);
+    try std.testing.expect(std.mem.find(u8, out, "/a") == null);
 }
 
 test "JSON collector frees allocations when encoding fails" {
@@ -326,7 +326,7 @@ test "fuzzable: JSON path encoding is valid JSON and base64 round-trips" {
     } });
 }
 
-test "fuzzable: matches agrees with std.mem.indexOf / findIgnoreCase" {
+test "fuzzable: matches agrees with std.mem.find / findIgnoreCase" {
     try std.testing.fuzz({}, fuzzMatches, .{ .corpus = &.{
         "/a/README.md|README",
         "/a/[x]*.md|[x]*",
@@ -355,8 +355,8 @@ fn fuzzJsonPath(_: void, smith: *std.testing.Smith) !void {
         defer fields_out.deinit(std.testing.allocator);
         try appendPathFields(&fields_out, std.testing.allocator, input, .{ .path = true, .path_bytes_base64 = true });
         const marker = "\"path_bytes_base64\":\"";
-        const start = std.mem.indexOf(u8, fields_out.items, marker).? + marker.len;
-        const end = std.mem.indexOfScalarPos(u8, fields_out.items, start, '"').?;
+        const start = std.mem.find(u8, fields_out.items, marker).? + marker.len;
+        const end = std.mem.findScalarPos(u8, fields_out.items, start, '"').?;
         var decoded: [256]u8 = undefined;
         std.base64.standard.Decoder.decode(&decoded, fields_out.items[start..end]) catch return error.TestUnexpectedResult;
         try std.testing.expectEqualSlices(u8, input, decoded[0..input.len]);
@@ -374,7 +374,7 @@ fn fuzzMatches(_: void, smith: *std.testing.Smith) !void {
     const expected = if (ignore_case)
         std.ascii.findIgnoreCase(path, pattern) != null
     else
-        std.mem.indexOf(u8, path, pattern) != null;
+        std.mem.find(u8, path, pattern) != null;
     try std.testing.expectEqual(expected, matchesFree(path, pattern, ignore_case));
     if (pattern.len > 4 and path.len >= 256) {
         var opts: Options = .{ .pattern = pattern, .ignore_case = ignore_case, .threads = 1 };

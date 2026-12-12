@@ -56,9 +56,9 @@ fn Search(comptime Reader: type) type {
             if (directory.len == self.root.len)
                 return self.root_dir.openDir(self.io, ".", .{ .iterate = true });
             const start = self.root.len + @intFromBool(self.root[self.root.len - 1] != '/');
-            if (std.mem.indexOfScalar(u8, directory[start..], '/') == null)
+            if (std.mem.findScalar(u8, directory[start..], '/') == null)
                 return self.root_dir.openDir(self.io, directory[start..], .{ .iterate = true, .follow_symlinks = false });
-            if (comptime builtin.os.tag == .linux) {
+            if (comptime builtin.target.os.tag == .linux) {
                 if (linux.openDirNoSymlinks(self.root_dir.handle, directory[start..])) |dir|
                     return dir;
             }

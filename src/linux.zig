@@ -4,7 +4,7 @@ pub const ioc = linux.IOCTL;
 
 pub fn openDirNoSymlinks(root_fd: i32, path: []const u8) ?std.Io.Dir {
     const OpenHow = extern struct { flags: u64, mode: u64 = 0, resolve: u64 = 0x04 };
-    const how: OpenHow = .{ .flags = @as(u32, @bitCast(linux.O{ .DIRECTORY = true, .NOFOLLOW = true, .CLOEXEC = true })) };
+    const how: OpenHow = .{ .flags = @backingInt(linux.O{ .DIRECTORY = true, .NOFOLLOW = true, .CLOEXEC = true }) };
     var remaining = path;
     var fd = root_fd;
     defer if (fd != root_fd) {
@@ -13,7 +13,7 @@ pub fn openDirNoSymlinks(root_fd: i32, path: []const u8) ?std.Io.Dir {
     while (true) {
         // Chunk at component boundaries so kernel path resolution also works beyond PATH_MAX.
         const end = if (remaining.len >= std.posix.PATH_MAX)
-            std.mem.lastIndexOfScalar(u8, remaining[0 .. std.posix.PATH_MAX - 1], '/') orelse return null
+            std.mem.findScalarLast(u8, remaining[0 .. std.posix.PATH_MAX - 1], '/') orelse return null
         else
             remaining.len;
         const name = std.posix.toPosixPath(remaining[0..end]) catch return null;
@@ -91,13 +91,13 @@ pub fn syncFs(fd: i32) !void {
 
 pub fn validName(name: []const u8) bool {
     return name.len > 0 and name.len <= 255 and
-        std.mem.indexOfScalar(u8, name, 0) == null and
-        std.mem.indexOfScalar(u8, name, '/') == null and
+        std.mem.findScalar(u8, name, 0) == null and
+        std.mem.findScalar(u8, name, '/') == null and
         !std.mem.eql(u8, name, ".") and !std.mem.eql(u8, name, "..");
 }
 
 test "openat2 rejects directory symlinks" {
-    if (@import("builtin").os.tag != .linux) return error.SkipZigTest;
+    if (@import("builtin").target.os.tag != .linux) return error.SkipZigTest;
     const io = std.testing.io;
     var temporary = std.testing.tmpDir(.{ .iterate = true });
     defer temporary.cleanup();
