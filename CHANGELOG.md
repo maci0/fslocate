@@ -18,6 +18,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+
+- CI installs ruff 0.17.7 (was 0.16.4).
+
 ## [0.5.0] - 2026-12-12
 
 ### Changed

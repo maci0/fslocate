@@ -17,7 +17,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Ruff
         run: |
-          pip install "ruff==0.16.4"
+          pip install "ruff==0.17.7"
           ruff check tests/
           ruff format --check tests/
       - name: clang-format
